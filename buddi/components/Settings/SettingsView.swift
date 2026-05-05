@@ -30,7 +30,10 @@ struct SettingsView: View {
                     Label("General", systemImage: "gear")
                 }
                 NavigationLink(value: "claudeCode") {
-                    Label("Clicky Runtime", systemImage: "cursorarrow.motionlines")
+                    HStack(spacing: 8) {
+                        ClickyGlyphView(size: 12)
+                        Text("Clicky Runtime")
+                    }
                 }
                 NavigationLink(value: "Appearance") {
                     Label("Appearance", systemImage: "eye")

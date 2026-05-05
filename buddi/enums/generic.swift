@@ -25,6 +25,7 @@ public enum NotchState {
 
 public enum NotchViews {
     case buddy
+    case notes
     case home
     case shelf
 }

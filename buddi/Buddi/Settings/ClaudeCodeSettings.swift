@@ -6,6 +6,7 @@ struct ClaudeCodeSettings: View {
     @State private var hooksInstalled = HookInstaller.isInstalled()
     @State private var selectedSound = BuddiSettings.notificationSound
     @ObservedObject private var clickyRuntime = ClickySessionAdapter.shared
+    @ObservedObject private var clickyNotes = ClickyNotesStore.shared
     @ObservedObject private var buddyManager = BuddyManager.shared
     @Default(.buddySpeciesOverride) private var speciesOverride
     @Default(.buddyEyeOverride) private var eyeOverride
@@ -143,6 +144,39 @@ struct ClaudeCodeSettings: View {
                 Text("Runtime")
             } footer: {
                 Text("Worker secrets stay outside the app. Clicky stores only the base URL and local preferences.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                HStack {
+                    Text("Saved notes")
+                    Spacer()
+                    Text("\(clickyNotes.notes.count)")
+                        .foregroundStyle(.secondary)
+                }
+
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Storage")
+                    Spacer()
+                    Text(clickyNotes.storageLocation)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+
+                if !clickyNotes.notes.isEmpty {
+                    Button("Clear Notes", role: .destructive) {
+                        clickyNotes.clearAll()
+                    }
+                }
+            } header: {
+                HStack(spacing: 6) {
+                    ClickyGlyphView(size: 11)
+                    Text("Clicky Notes")
+                }
+            } footer: {
+                Text("Notes are stored locally and stay on this Mac.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

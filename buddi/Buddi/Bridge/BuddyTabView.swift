@@ -5,8 +5,10 @@ struct BuddyTabView: View {
     @ObservedObject private var bridge = BuddiSessionBridge.shared
     @ObservedObject private var panelVM = BuddiSessionBridge.shared.panelViewModel
     @ObservedObject private var clickyRuntime = ClickySessionAdapter.shared
+    @ObservedObject private var notesStore = ClickyNotesStore.shared
     @State private var suppressionToken = UUID()
     @State private var isSuppressing = false
+    @State private var savedNoteTitle: String?
 
     private var isInChat: Bool {
         if case .chat = panelVM.contentType { return true }
@@ -56,7 +58,18 @@ struct BuddyTabView: View {
                     .font(.caption2.weight(.medium).monospaced())
                     .foregroundColor(Color(nsColor: BuddyManager.shared.effectiveIdentity.rarity.nsColor).opacity(0.8))
 
-                ClickyRuntimeSummary(runtime: clickyRuntime, sessions: sessions)
+                ClickyRuntimeSummary(runtime: clickyRuntime, sessions: sessions) {
+                    saveLatestRuntimeNote()
+                }
+
+                if let savedNoteTitle {
+                    Text("Saved \(savedNoteTitle)")
+                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .foregroundColor(ClickyBrand.blue)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .transition(.opacity)
+                }
             }
             .frame(width: 100)
 
@@ -100,11 +113,29 @@ struct BuddyTabView: View {
         isSuppressing = hovering
         vm.setScrollGestureSuppression(hovering, token: suppressionToken)
     }
+
+    private func saveLatestRuntimeNote() {
+        guard let note = ClickyNoteCaptureService.shared.captureLatestRuntime() else { return }
+        showSavedNote(note.title)
+    }
+
+    private func showSavedNote(_ title: String) {
+        withAnimation(.easeOut(duration: 0.18)) {
+            savedNoteTitle = title
+        }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.6))
+            withAnimation(.easeOut(duration: 0.18)) {
+                savedNoteTitle = nil
+            }
+        }
+    }
 }
 
 private struct ClickyRuntimeSummary: View {
     @ObservedObject var runtime: ClickySessionAdapter
     let sessions: [SessionState]
+    let onSaveLatest: () -> Void
 
     private var clickySessions: [SessionState] {
         sessions.filter { ClickySessionAdapter.shared.isClickySession($0.sessionId) }
@@ -139,6 +170,17 @@ private struct ClickyRuntimeSummary: View {
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 2)
+
+                Button(action: onSaveLatest) {
+                    HStack(spacing: 4) {
+                        ClickyGlyphView(size: 8)
+                        Text("Save Note")
+                    }
+                    .font(.system(size: 9, weight: .semibold, design: .rounded))
+                    .foregroundColor(ClickyBrand.blue)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 1)
             }
         }
         .padding(.top, 3)

@@ -28,7 +28,7 @@ struct BuddiApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra("Clicky", systemImage: "sparkle", isInserted: $showMenuBarIcon) {
+        MenuBarExtra(isInserted: $showMenuBarIcon) {
             Button("Settings") {
                 DispatchQueue.main.async {
                     SettingsWindowController.shared.showWindow()
@@ -44,6 +44,8 @@ struct BuddiApp: App {
                 NSApplication.shared.terminate(self)
             }
             .keyboardShortcut(KeyEquivalent("Q"), modifiers: .command)
+        } label: {
+            ClickyMenuBarLabel()
         }
     }
 }

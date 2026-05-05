@@ -166,6 +166,17 @@ final class ClickySessionAdapter: ObservableObject {
 
     func sendMessage(_ message: String, to sessionId: String) {
         guard let index = agents.firstIndex(where: { $0.sessionId == sessionId }) else { return }
+
+        if let note = ClickyNoteCaptureService.shared.captureVoiceCommandIfNeeded(message, linkedSessionId: sessionId) {
+            agents[index].phase = .waitingForInput
+            agents[index].agentOutputs.append("Saved note: \(note.title)")
+            latestTranscript = note.body
+            latestResponse = "Saved note: \(note.title)"
+            setTransientVoiceState(.responding)
+            publishAgents()
+            return
+        }
+
         agents[index].phase = .processing
         agents[index].userMessages.append(message)
         agents[index].agentOutputs.append("Clicky received: \(message). The active agent output is now streaming through the notch.")

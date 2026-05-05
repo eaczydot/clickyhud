@@ -11,13 +11,17 @@ import SwiftUI
 struct ClaudeInstancesView: View {
     @ObservedObject var sessionMonitor: ClaudeSessionMonitor
     @ObservedObject var viewModel: BuddyPanelViewModel
+    @State private var savedNoteSessionId: String?
 
     var body: some View {
         VStack(spacing: 6) {
             HStack {
-                Label("Clicky agents", systemImage: "cursorarrow.click.2")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    ClickyGlyphView(size: 11)
+                    Text("Clicky agents")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
 
                 Spacer()
 
@@ -96,7 +100,9 @@ struct ClaudeInstancesView: View {
                         onChat: { openChat(session) },
                         onArchive: { archiveSession(session) },
                         onApprove: { approveSession(session) },
-                        onReject: { rejectSession(session) }
+                        onReject: { rejectSession(session) },
+                        onSaveNote: { saveNote(session) },
+                        noteSaved: savedNoteSessionId == session.sessionId
                     )
                     .id(session.stableId)
                 }
@@ -135,6 +141,21 @@ struct ClaudeInstancesView: View {
     private func archiveSession(_ session: SessionState) {
         sessionMonitor.archiveSession(sessionId: session.sessionId)
     }
+
+    private func saveNote(_ session: SessionState) {
+        guard let note = ClickyNoteCaptureService.shared.captureSession(session) else { return }
+        withAnimation(.easeOut(duration: 0.18)) {
+            savedNoteSessionId = session.sessionId
+        }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.5))
+            guard savedNoteSessionId == session.sessionId else { return }
+            withAnimation(.easeOut(duration: 0.18)) {
+                savedNoteSessionId = nil
+            }
+        }
+        _ = note
+    }
 }
 
 // MARK: - Instance Row
@@ -146,6 +167,8 @@ struct InstanceRow: View {
     let onArchive: () -> Void
     let onApprove: () -> Void
     let onReject: () -> Void
+    let onSaveNote: () -> Void
+    let noteSaved: Bool
 
     @State private var isHovered = false
     @State private var spinnerPhase = 0
@@ -290,6 +313,22 @@ struct InstanceRow: View {
                 .transition(.opacity.combined(with: .scale(scale: 0.9)))
             } else {
                 HStack(spacing: 8) {
+                    if isClickySession {
+                        Button(action: onSaveNote) {
+                            HStack(spacing: 3) {
+                                ClickyGlyphView(size: 8)
+                                if noteSaved {
+                                    Text("Saved")
+                                        .font(.system(size: 9, weight: .semibold, design: .rounded))
+                                }
+                            }
+                            .frame(minWidth: noteSaved ? 42 : 20, minHeight: 20)
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundColor(ClickyBrand.blue)
+                        .help("Save note")
+                    }
+
                     if session.isInMultiplexer && isYabaiAvailable {
                         IconButton(icon: "eye") {
                             onFocus()
@@ -332,11 +371,7 @@ struct InstanceRow: View {
                     .stroke(clickyAgentColor.opacity(0.85), lineWidth: 1.5)
                     .frame(width: 22, height: 22)
 
-                Image("steve")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 17, height: 17)
-                    .clipShape(Circle())
+                ClickyGlyphView(size: 11, glow: session.phase == .processing)
                     .shadow(color: clickyAgentColor.opacity(0.45), radius: session.phase == .processing ? 8 : 2)
             }
             .rotationEffect(.degrees(session.phase == .processing ? Double(spinnerPhase * 12) : 0))

@@ -356,6 +356,8 @@ struct ContentView: View {
                     switch coordinator.currentView {
                     case .buddy:
                         BuddyTabView()
+                    case .notes:
+                        ClickyNotesView()
                     case .home:
                         NotchHomeView(albumArtNamespace: albumArtNamespace)
                     case .shelf:

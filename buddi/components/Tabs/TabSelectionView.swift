@@ -9,14 +9,15 @@ import SwiftUI
 struct TabModel: Identifiable {
     let id = UUID()
     let label: String
-    let icon: String
+    let icon: TabIcon
     let view: NotchViews
 }
 
 let tabs = [
-    TabModel(label: "Clicky", icon: "cursorarrow.motionlines", view: .buddy),
-    TabModel(label: "Dashboard", icon: "square.grid.2x2", view: .home),
-    TabModel(label: "Shelf", icon: "tray.fill", view: .shelf)
+    TabModel(label: "Clicky", icon: .clicky, view: .buddy),
+    TabModel(label: "Notes", icon: .system("note.text"), view: .notes),
+    TabModel(label: "Dashboard", icon: .system("square.grid.2x2"), view: .home),
+    TabModel(label: "Shelf", icon: .system("tray.fill"), view: .shelf)
 ]
 
 struct TabSelectionView: View {
