@@ -42,6 +42,30 @@ struct ClickyPermissionState: Equatable {
     var summary: String {
         "\(grantedCount)/4 granted"
     }
+
+    var missingPermissionNames: [String] {
+        var missing: [String] = []
+        if !hasAccessibilityPermission { missing.append("Accessibility") }
+        if !hasScreenRecordingPermission { missing.append("Screen Recording") }
+        if !hasMicrophonePermission { missing.append("Microphone") }
+        if !hasScreenContentPermission { missing.append("Screen Content") }
+        return missing
+    }
+}
+
+struct ClickyPointTarget: Equatable {
+    let x: Double
+    let y: Double
+    let label: String?
+    let screenNumber: Int?
+
+    var summary: String {
+        let targetLabel = label?.isEmpty == false ? label! : "target"
+        if let screenNumber {
+            return "\(targetLabel) \(Int(x)),\(Int(y)) s\(screenNumber)"
+        }
+        return "\(targetLabel) \(Int(x)),\(Int(y))"
+    }
 }
 
 @MainActor
@@ -90,6 +114,12 @@ final class ClickySessionAdapter: ObservableObject {
         }
     }
 
+    private struct PointingParseResult {
+        let spokenText: String
+        let pointTarget: ClickyPointTarget?
+        let explicitNone: Bool
+    }
+
     private var agents: [ClickyAgentTranscript] = []
     private var timer: Timer?
     private var transientVoiceStateExpiresAt: Date?
@@ -102,6 +132,7 @@ final class ClickySessionAdapter: ObservableObject {
     @Published private(set) var isCursorOverlayVisible = false
     @Published private(set) var latestTranscript: String?
     @Published private(set) var latestResponse: String?
+    @Published private(set) var latestPointTarget: ClickyPointTarget?
     @Published private(set) var permissions = ClickyPermissionState()
 
     var workerStatusText: String {
@@ -112,7 +143,29 @@ final class ClickySessionAdapter: ObservableObject {
     }
 
     var workerEndpointSummary: String {
-        "/chat /tts /transcribe-token"
+        Self.workerEndpoints.joined(separator: " ")
+    }
+
+    var cursorOverlayStatusText: String {
+        guard isClickyCursorEnabled else { return "Off" }
+        if isCursorOverlayVisible { return "Visible" }
+        if permissions.hasAccessibilityPermission && permissions.hasScreenRecordingPermission {
+            return "Ready"
+        }
+        return "Needs permission"
+    }
+
+    var cursorTargetStatusText: String {
+        if let latestPointTarget {
+            return latestPointTarget.summary
+        }
+        guard isClickyCursorEnabled else { return "Off" }
+        return isCursorOverlayVisible ? "Awaiting [POINT]" : cursorOverlayStatusText
+    }
+
+    private var hasConfiguredWorker: Bool {
+        guard let workerBaseURL else { return false }
+        return !workerBaseURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     private static let defaultSelectedModel = "claude-sonnet-4-6"
@@ -120,6 +173,7 @@ final class ClickySessionAdapter: ObservableObject {
     private static let selectedModelKey = "selectedClaudeModel"
     private static let clickyCursorEnabledKey = "isClickyCursorEnabled"
     private static let screenContentPermissionKey = "hasScreenContentPermission"
+    private static let workerEndpoints = ["/chat", "/tts", "/transcribe-token"]
 
     private init() {}
 
@@ -132,7 +186,7 @@ final class ClickySessionAdapter: ObservableObject {
                 name: "Clicky Companion",
                 phase: .waitingForInput,
                 userMessages: [],
-                agentOutputs: ["Clicky is ready. Hold Control+Option to talk, or configure the worker URL to enable voice runtime calls."]
+                agentOutputs: [runtimeReadinessMessage()]
             )
         ]
         publishAgents()
@@ -140,6 +194,7 @@ final class ClickySessionAdapter: ObservableObject {
         timer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.refreshRuntimeState()
+                self?.syncCompanionReadinessOutput()
                 self?.publishAgents()
             }
         }
@@ -155,9 +210,9 @@ final class ClickySessionAdapter: ObservableObject {
         let agent = ClickyAgentTranscript(
             sessionId: "clicky-agent-\(nextIndex)",
             name: "Clicky Agent \(nextIndex)",
-            phase: .processing,
+            phase: .waitingForInput,
             userMessages: ["Spawned from the notch."],
-            agentOutputs: ["Launching pointer and preparing the conversation stream."]
+            agentOutputs: [runtimeReadinessMessage(prefix: "Clicky agent ready in the notch shell.")]
         )
         agents.append(agent)
         setTransientVoiceState(.processing)
@@ -172,22 +227,42 @@ final class ClickySessionAdapter: ObservableObject {
             agents[index].agentOutputs.append("Saved note: \(note.title)")
             latestTranscript = note.body
             latestResponse = "Saved note: \(note.title)"
+            latestPointTarget = nil
             setTransientVoiceState(.responding)
             publishAgents()
             return
         }
 
-        agents[index].phase = .processing
+        agents[index].phase = hasConfiguredWorker ? .processing : .waitingForInput
         agents[index].userMessages.append(message)
-        agents[index].agentOutputs.append("Clicky received: \(message). The active agent output is now streaming through the notch.")
         latestTranscript = message
-        latestResponse = agents[index].lastAgentOutput
+
+        let response = responseForCurrentRuntime(message: message)
+        applyRuntimeResponse(response, toAgentAt: index)
+        setTransientVoiceState(hasConfiguredWorker ? .processing : .responding)
+        publishAgents()
+    }
+
+    func ingestRuntimeResponse(_ response: String, for sessionId: String? = nil) {
+        guard let index = agentIndex(for: sessionId) else {
+            applyRuntimeResponse(response, toAgentAt: nil)
+            return
+        }
+        applyRuntimeResponse(response, toAgentAt: index)
+        agents[index].phase = .waitingForInput
         setTransientVoiceState(.responding)
         publishAgents()
     }
 
     func isClickySession(_ sessionId: String) -> Bool {
         sessionId.hasPrefix("clicky-agent-")
+    }
+
+    private func agentIndex(for sessionId: String?) -> Int? {
+        if let sessionId {
+            return agents.firstIndex { $0.sessionId == sessionId }
+        }
+        return agents.indices.last
     }
 
     private func setTransientVoiceState(_ state: ClickyVoiceState) {
@@ -236,5 +311,118 @@ final class ClickySessionAdapter: ObservableObject {
                 )
             }
         }
+    }
+
+    private func syncCompanionReadinessOutput() {
+        guard agents.indices.contains(0), agents[0].userMessages.isEmpty else { return }
+        let message = runtimeReadinessMessage()
+        if agents[0].agentOutputs.last != message {
+            agents[0].agentOutputs = [message]
+        }
+    }
+
+    private func responseForCurrentRuntime(message: String) -> String {
+        if !hasConfiguredWorker {
+            return runtimeReadinessMessage(
+                prefix: "Clicky captured your message locally, but the worker URL is not configured."
+            )
+        }
+
+        let pointer = cursorTargetStatusText
+        let permissionSummary = permissions.missingPermissionNames.isEmpty
+            ? "all Clicky permissions are granted"
+            : "missing \(permissions.missingPermissionNames.joined(separator: ", "))"
+
+        return [
+            "Clicky runtime is ready to route this through \(workerStatusText)/chat.",
+            "Model: \(selectedModel). Endpoints: \(workerEndpointSummary).",
+            "Voice: \(voiceState.title). Cursor: \(cursorOverlayStatusText). Pointer: \(pointer). Permissions: \(permissionSummary).",
+            "Worker calls remain behind the Clicky proxy; no API keys are stored in this app."
+        ].joined(separator: " ")
+    }
+
+    private func runtimeReadinessMessage(prefix: String = "Clicky runtime is connected to the notch shell.") -> String {
+        var parts = [prefix]
+
+        if hasConfiguredWorker {
+            parts.append("Worker: \(workerStatusText) with \(workerEndpointSummary).")
+        } else {
+            parts.append("Worker not configured; set the Clicky worker base URL to enable chat, TTS, and transcription-token requests.")
+        }
+
+        if permissions.missingPermissionNames.isEmpty {
+            parts.append("Permissions: \(permissions.summary).")
+        } else {
+            parts.append("Permissions: \(permissions.summary); missing \(permissions.missingPermissionNames.joined(separator: ", ")).")
+        }
+
+        parts.append("Voice: \(voiceState.title). Cursor: \(cursorOverlayStatusText). Pointer: \(cursorTargetStatusText). Model: \(selectedModel).")
+        return parts.joined(separator: " ")
+    }
+
+    private func applyRuntimeResponse(_ response: String, toAgentAt index: Int?) {
+        let parseResult = Self.parsePointingCoordinates(from: response)
+        latestResponse = parseResult.spokenText
+        latestPointTarget = parseResult.pointTarget
+
+        if let index, agents.indices.contains(index) {
+            agents[index].agentOutputs.append(parseResult.spokenText)
+            agents[index].phase = .waitingForInput
+        }
+
+        if parseResult.explicitNone {
+            latestPointTarget = nil
+        }
+    }
+
+    private static func parsePointingCoordinates(from responseText: String) -> PointingParseResult {
+        let pattern = #"\[POINT:(?:none|(\d+)\s*,\s*(\d+)(?::([^\]:\s][^\]:]*?))?(?::screen(\d+))?)\]\s*$"#
+
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: []),
+              let match = regex.firstMatch(
+                in: responseText,
+                range: NSRange(responseText.startIndex..., in: responseText)
+              ),
+              let tagRange = Range(match.range, in: responseText)
+        else {
+            return PointingParseResult(
+                spokenText: responseText.trimmingCharacters(in: .whitespacesAndNewlines),
+                pointTarget: nil,
+                explicitNone: false
+            )
+        }
+
+        let spokenText = String(responseText[..<tagRange.lowerBound])
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+
+        let xNSRange = match.range(at: 1)
+        let yNSRange = match.range(at: 2)
+        guard xNSRange.location != NSNotFound,
+              yNSRange.location != NSNotFound,
+              let xRange = Range(xNSRange, in: responseText),
+              let yRange = Range(yNSRange, in: responseText),
+              let x = Double(responseText[xRange]),
+              let y = Double(responseText[yRange])
+        else {
+            return PointingParseResult(spokenText: spokenText, pointTarget: nil, explicitNone: true)
+        }
+
+        var label: String?
+        let labelNSRange = match.range(at: 3)
+        if labelNSRange.location != NSNotFound, let labelRange = Range(labelNSRange, in: responseText) {
+            label = String(responseText[labelRange]).trimmingCharacters(in: .whitespaces)
+        }
+
+        var screenNumber: Int?
+        let screenNSRange = match.range(at: 4)
+        if screenNSRange.location != NSNotFound, let screenRange = Range(screenNSRange, in: responseText) {
+            screenNumber = Int(responseText[screenRange])
+        }
+
+        return PointingParseResult(
+            spokenText: spokenText,
+            pointTarget: ClickyPointTarget(x: x, y: y, label: label, screenNumber: screenNumber),
+            explicitNone: false
+        )
     }
 }

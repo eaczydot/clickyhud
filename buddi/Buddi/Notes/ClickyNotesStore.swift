@@ -24,11 +24,19 @@ final class ClickyNotesStore: ObservableObject {
             appropriateFor: nil,
             create: true
         )
-        let dir = (support ?? fm.temporaryDirectory)
+        let supportRoot = support ?? fm.temporaryDirectory
+        let dir = supportRoot
+            .appendingPathComponent("Clicky", isDirectory: true)
+            .appendingPathComponent("ClickyNotes", isDirectory: true)
+        let legacyDir = supportRoot
             .appendingPathComponent("buddi", isDirectory: true)
             .appendingPathComponent("ClickyNotes", isDirectory: true)
         try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
         fileURL = dir.appendingPathComponent("notes.json")
+        let legacyFileURL = legacyDir.appendingPathComponent("notes.json")
+        if !fm.fileExists(atPath: fileURL.path), fm.fileExists(atPath: legacyFileURL.path) {
+            try? fm.copyItem(at: legacyFileURL, to: fileURL)
+        }
 
         encoder.outputFormatting = [.prettyPrinted]
         encoder.dateEncodingStrategy = .iso8601

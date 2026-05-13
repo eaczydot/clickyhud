@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Buddi Hook
-- Sends session state to Buddi.app via Unix socket (local) or TCP (remote)
+ Clicky Hook
+- Sends session state to Clicky.app via Unix socket (local) or TCP (remote)
 - For PermissionRequest: waits for user decision from the app
 
 Environment variables:
   BUDDI_HOST    If set (e.g. "localhost:9999"), connect over TCP instead of
                 a Unix socket. Intended for Claude Code running on a remote
                 VM with an SSH reverse port-forward back to the Mac running
-                Buddi. Always tunnel over SSH — events may include prompts,
+                Clicky. Always tunnel over SSH — events may include prompts,
                 tool calls, and file paths.
   BUDDI_SOCKET  Override the default Unix socket path (/tmp/buddi.sock).
                 Ignored when BUDDI_HOST is set.
@@ -26,7 +26,7 @@ if BUDDI_HOST:
     _host = BUDDI_HOST.rpartition(":")[0].strip("[]")
     if _host not in ("localhost", "127.0.0.1", "::1"):
         print(
-            f"buddi-hook: warning: BUDDI_HOST={BUDDI_HOST!r} is not a loopback "
+            f"clicky-hook: warning: BUDDI_HOST={BUDDI_HOST!r} is not a loopback "
             "address; events contain prompts and tool inputs — only use over "
             "an SSH tunnel.",
             file=sys.stderr,
@@ -34,7 +34,7 @@ if BUDDI_HOST:
 
 
 def _connect_to_buddi():
-    """Open a connection to Buddi (TCP if BUDDI_HOST is set, else Unix socket)."""
+    """Open a connection to Clicky (TCP if BUDDI_HOST is set, else Unix socket)."""
     if BUDDI_HOST:
         host, sep, port = BUDDI_HOST.rpartition(":")
         if not sep or not host:
@@ -227,7 +227,7 @@ def main():
                         "hookEventName": "PermissionRequest",
                         "decision": {
                             "behavior": "deny",
-                            "message": reason or "Denied by user via Buddi",
+                            "message": reason or "Denied by user via Clicky",
                         },
                     }
                 }

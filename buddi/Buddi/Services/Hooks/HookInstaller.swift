@@ -14,7 +14,8 @@ struct HookInstaller {
         let claudeDir = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent(".claude")
         let hooksDir = claudeDir.appendingPathComponent("hooks")
-        let pythonScript = hooksDir.appendingPathComponent("buddi-hook.py")
+        let pythonScript = hooksDir.appendingPathComponent("clicky-hook.py")
+        let legacyPythonScript = hooksDir.appendingPathComponent("buddi-hook.py")
         let settings = claudeDir.appendingPathComponent("settings.json")
 
         try? FileManager.default.createDirectory(
@@ -22,8 +23,9 @@ struct HookInstaller {
             withIntermediateDirectories: true
         )
 
-        if let bundled = Bundle.main.url(forResource: "buddi-hook", withExtension: "py") {
+        if let bundled = Bundle.main.url(forResource: "clicky-hook", withExtension: "py") {
             try? FileManager.default.removeItem(at: pythonScript)
+            try? FileManager.default.removeItem(at: legacyPythonScript)
             try? FileManager.default.copyItem(at: bundled, to: pythonScript)
             try? FileManager.default.setAttributes(
                 [.posixPermissions: 0o755],
@@ -42,7 +44,7 @@ struct HookInstaller {
         }
 
         let python = detectPython()
-        let command = "\(python) ~/.claude/hooks/buddi-hook.py"
+        let command = "\(python) ~/.claude/hooks/clicky-hook.py"
         let hookEntry: [[String: Any]] = [["type": "command", "command": command]]
         let hookEntryWithTimeout: [[String: Any]] = [["type": "command", "command": command, "timeout": 86400]]
         let withMatcher: [[String: Any]] = [["matcher": "*", "hooks": hookEntry]]
@@ -74,7 +76,7 @@ struct HookInstaller {
                     if let entryHooks = entry["hooks"] as? [[String: Any]] {
                         return entryHooks.contains { h in
                             let cmd = h["command"] as? String ?? ""
-                            return cmd.contains("buddi-hook.py")
+                            return isClickyHookCommand(cmd)
                         }
                     }
                     return false
@@ -116,7 +118,7 @@ struct HookInstaller {
                     if let entryHooks = entry["hooks"] as? [[String: Any]] {
                         for hook in entryHooks {
                             if let cmd = hook["command"] as? String,
-                               cmd.contains("buddi-hook.py") {
+                               isClickyHookCommand(cmd) {
                                 return true
                             }
                         }
@@ -132,10 +134,12 @@ struct HookInstaller {
         let claudeDir = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent(".claude")
         let hooksDir = claudeDir.appendingPathComponent("hooks")
-        let pythonScript = hooksDir.appendingPathComponent("buddi-hook.py")
+        let pythonScript = hooksDir.appendingPathComponent("clicky-hook.py")
+        let legacyPythonScript = hooksDir.appendingPathComponent("buddi-hook.py")
         let settings = claudeDir.appendingPathComponent("settings.json")
 
         try? FileManager.default.removeItem(at: pythonScript)
+        try? FileManager.default.removeItem(at: legacyPythonScript)
 
         guard let data = try? Data(contentsOf: settings),
               var json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -149,7 +153,7 @@ struct HookInstaller {
                     if let entryHooks = entry["hooks"] as? [[String: Any]] {
                         return entryHooks.contains { hook in
                             let cmd = hook["command"] as? String ?? ""
-                            return cmd.contains("buddi-hook.py")
+                            return isClickyHookCommand(cmd)
                         }
                     }
                     return false
@@ -193,5 +197,9 @@ struct HookInstaller {
         } catch {}
 
         return "python"
+    }
+
+    private static func isClickyHookCommand(_ command: String) -> Bool {
+        command.contains("clicky-hook.py") || command.contains("buddi-hook.py")
     }
 }

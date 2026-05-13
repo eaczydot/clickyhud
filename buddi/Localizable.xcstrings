@@ -3702,102 +3702,102 @@
         }
       }
     },
-    "Buddi" : {
+    "Clicky" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buddi"
+            "value" : "Clicky"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buddi"
+            "value" : "Clicky"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buddi"
+            "value" : "Clicky"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buddi"
+            "value" : "Clicky"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buddi"
+            "value" : "Clicky"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buddi"
+            "value" : "Clicky"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buddi"
+            "value" : "Clicky"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buddi"
+            "value" : "Clicky"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buddi"
+            "value" : "Clicky"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buddi"
+            "value" : "Clicky"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buddi"
+            "value" : "Clicky"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buddi"
+            "value" : "Clicky"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buddi"
+            "value" : "Clicky"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buddi"
+            "value" : "Clicky"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buddi"
+            "value" : "Clicky"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buddi"
+            "value" : "Clicky"
           }
         }
       }
@@ -8106,18 +8106,18 @@
         }
       }
     },
-    "Enable Buddi mirror" : {
+    "Enable Clicky mirror" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Enable Buddi mirror"
+            "value" : "Enable Clicky mirror"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Povolit Buddi zrcadlo"
+            "value" : "Povolit Clicky zrcadlo"
           }
         },
         "de" : {
@@ -8129,31 +8129,31 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enable Buddi mirror"
+            "value" : "Enable Clicky mirror"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enable Buddi mirror"
+            "value" : "Enable Clicky mirror"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Habilitar espejo Buddi"
+            "value" : "Habilitar espejo Clicky"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Activer le miroir Buddi"
+            "value" : "Activer le miroir Clicky"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Enable Buddi mirror"
+            "value" : "Enable Clicky mirror"
           }
         },
         "it" : {
@@ -8165,37 +8165,37 @@
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buddi 거울 켜기"
+            "value" : "Clicky 거울 켜기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Włącz Buddi mirror"
+            "value" : "Włącz Clicky mirror"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Enable Buddi mirror"
+            "value" : "Enable Clicky mirror"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Enable Buddi mirror"
+            "value" : "Enable Clicky mirror"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buddi aynasını aktifleştir"
+            "value" : "Clicky aynasını aktifleştir"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Enable Buddi mirror"
+            "value" : "Enable Clicky mirror"
           }
         },
         "zh-Hans" : {
@@ -17811,102 +17811,102 @@
         }
       }
     },
-    "Restart Buddi" : {
+    "Restart Clicky" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restart Buddi"
+            "value" : "Restart Clicky"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restart Buddi"
+            "value" : "Restart Clicky"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restart Buddi"
+            "value" : "Restart Clicky"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restart Buddi"
+            "value" : "Restart Clicky"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restart Buddi"
+            "value" : "Restart Clicky"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restart Buddi"
+            "value" : "Restart Clicky"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restart Buddi"
+            "value" : "Restart Clicky"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restart Buddi"
+            "value" : "Restart Clicky"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restart Buddi"
+            "value" : "Restart Clicky"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restart Buddi"
+            "value" : "Restart Clicky"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restart Buddi"
+            "value" : "Restart Clicky"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restart Buddi"
+            "value" : "Restart Clicky"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restart Buddi"
+            "value" : "Restart Clicky"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restart Buddi"
+            "value" : "Restart Clicky"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restart Buddi"
+            "value" : "Restart Clicky"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restart Buddi"
+            "value" : "Restart Clicky"
           }
         }
       }

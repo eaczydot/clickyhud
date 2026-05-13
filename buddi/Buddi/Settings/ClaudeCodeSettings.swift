@@ -128,9 +128,14 @@ struct ClaudeCodeSettings: View {
                 HStack {
                     Text("Cursor overlay")
                     Spacer()
-                    Text(clickyRuntime.isClickyCursorEnabled
-                         ? (clickyRuntime.isCursorOverlayVisible ? "Visible" : "Ready")
-                         : "Off")
+                    Text(clickyRuntime.cursorOverlayStatusText)
+                        .foregroundStyle(.secondary)
+                }
+
+                HStack {
+                    Text("Pointer target")
+                    Spacer()
+                    Text(clickyRuntime.cursorTargetStatusText)
                         .foregroundStyle(.secondary)
                 }
 
@@ -214,7 +219,7 @@ struct ClaudeCodeSettings: View {
             } header: {
                 Text("Rarity")
             } footer: {
-                Text("Changes your buddy's color.")
+                Text("Changes Clicky's color.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

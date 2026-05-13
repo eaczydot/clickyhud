@@ -155,12 +155,8 @@ private struct ClickyRuntimeSummary: View {
             RuntimeMetricRow(label: "Agents", detail: "\(activeClickyCount)/\(max(clickySessions.count, runtime.activeAgentCount))")
             RuntimeMetricRow(label: "Model", detail: runtime.selectedModel)
             RuntimeMetricRow(label: "Worker", detail: runtime.workerStatusText)
-            RuntimeMetricRow(
-                label: "Cursor",
-                detail: runtime.isClickyCursorEnabled
-                    ? (runtime.isCursorOverlayVisible ? "Visible" : "Ready")
-                    : "Off"
-            )
+            RuntimeMetricRow(label: "Cursor", detail: runtime.cursorOverlayStatusText)
+            RuntimeMetricRow(label: "Pointer", detail: runtime.cursorTargetStatusText)
             RuntimeMetricRow(label: "Perms", detail: runtime.permissions.summary)
 
             if let snippet = latestSnippet, !snippet.isEmpty {

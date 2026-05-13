@@ -42,7 +42,7 @@ struct BuddiExtrasMenu : View {
     var github: some View {
         BuddiLargeButtons(
             action: {
-                if let url = URL(string: "https://github.com/user/buddi") {
+                if let url = URL(string: "https://github.com/eaczydot/clickyhud") {
                     NSWorkspace.shared.open(url)
                 }
             },

@@ -202,7 +202,7 @@ struct MeetBuddyOnboardingView: View {
                 .font(.subheadline.monospaced())
                 .foregroundStyle(.secondary)
 
-            Text("Your buddy is unique to you — generated from your system identity.")
+            Text("Clicky's appearance is unique to you — generated from your system identity.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

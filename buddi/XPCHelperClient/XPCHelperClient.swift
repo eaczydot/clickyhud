@@ -5,7 +5,7 @@ import AsyncXPCConnection
 final class XPCHelperClient: NSObject {
     nonisolated static let shared = XPCHelperClient()
     
-    private let serviceName = "com.talkvalue.buddi.XPCHelper"
+    private let serviceName = "com.talkvalue.clicky.XPCHelper"
     
     private var remoteService: RemoteXPCService<BuddiXPCHelperProtocol>?
     private var connection: NSXPCConnection?
@@ -246,4 +246,3 @@ final class XPCHelperClient: NSObject {
 extension Notification.Name {
     static let accessibilityAuthorizationChanged = Notification.Name("accessibilityAuthorizationChanged")
 }
-
