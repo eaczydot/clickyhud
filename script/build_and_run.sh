@@ -2,24 +2,21 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PROJECT_FILE="$ROOT_DIR/buddi.xcodeproj"
+PROJECT_FILE="$ROOT_DIR/leanring-buddy.xcodeproj"
 DERIVED_DATA="$ROOT_DIR/.derived-data"
 APP_PATH="$DERIVED_DATA/Build/Products/Debug/Clicky.app"
 APP_EXEC="$APP_PATH/Contents/MacOS/Clicky"
 
 cd "$ROOT_DIR"
 
-pkill -9 -f "$APP_PATH" >/dev/null 2>&1 || true
 pkill -9 -f "$APP_EXEC" >/dev/null 2>&1 || true
 pkill -9 -f "/Applications/Clicky.app/Contents/MacOS/Clicky" >/dev/null 2>&1 || true
 pkill -9 -x Clicky >/dev/null 2>&1 || true
-pkill -9 -x ClickyXPCHelper >/dev/null 2>&1 || true
-pkill -9 -x BuddiXPCHelper >/dev/null 2>&1 || true
-pkill -9 -x buddi >/dev/null 2>&1 || true
+pkill -9 -x leanring-buddy >/dev/null 2>&1 || true
 
 xcodebuild \
   -project "$PROJECT_FILE" \
-  -scheme buddi \
+  -scheme leanring-buddy \
   -configuration Debug \
   -derivedDataPath "$DERIVED_DATA" \
   CODE_SIGNING_ALLOWED=NO \

@@ -1,94 +1,162 @@
-<div align="center">
-  <h1>Buddi</h1>
-  <p>A macOS notch companion for <a href="https://docs.anthropic.com/en/docs/claude-code">Claude Code</a>.</p>
-</div>
+Update: April 27, 2026.
 
-<div align="center">
-  <video src="https://github.com/user-attachments/assets/3856b8c7-ca83-4672-b8d2-3c58ac65f2e9" autoplay loop muted playsinline width="100%"></video>
-</div>
+Hi there! I'm Farza, the guy that made Clicky.
 
-Anthropic removed /buddy from Claude Code in v2.1.97. Buddi gives your buddy a permanent home in the MacBook notch.
+The existing codebase remains open source. Tinker with it, make it yours, start a company out of it, do whatever you want I don't mind. But, for all the new stuff I'm hacking on, gonna keep it private. To get the latest Clicky, you can go [here](https://www.heyclicky.com/).
 
----
+I also tweeted about this [here](https://x.com/FarzaTV/status/2043402737828962489).
 
-## Features
+Go crazy with this repo!! It's an MIT license.
 
-### Claude Code Integration
+# Hi, this is Clicky.
+It's an AI teacher that lives as a buddy next to your cursor. It can see your screen, talk to you, and even point at stuff. Kinda like having a real teacher next to you.
 
-- **Live session monitoring** — Track multiple concurrent Claude Code sessions in real-time
-- **Permission approvals** — Approve or deny tool executions directly from the notch
-- **Chat interface** — View full conversation history with markdown rendering, send messages back
-- **Usage tracking** — Session and weekly utilization at a glance
-- **Multiplexer support** — Works with cmux and tmux sessions
-- **Auto-setup** — Hooks install automatically on first launch
+Download it [here](https://www.clicky.so/) for free.
 
-### Buddy Characters
+Here's the [original tweet](https://x.com/FarzaTV/status/2041314633978659092) that kinda blew up for a demo for more context.
 
-18 species — duck, goose, blob, cat, dragon, octopus, owl, penguin, turtle, snail, ghost, axolotl, capybara, cactus, robot, rabbit, mushroom, and chonk. Each buddy has a unique identity generated from your system, with different eyes, hats, rarity levels, and personality stats. They animate through idle, working, reading, sleeping, and error states — matching what Claude Code is doing.
+![Clicky — an ai buddy that lives on your mac](clicky-demo.gif)
 
-### Notch Utility
+This is the open-source version of Clicky for those that want to hack on it, build their own features, or just see how it works under the hood.
 
-- **Music player** — Album art, playback controls, and audio visualizer
-- **Calendar** — Upcoming events at a glance
-- **Battery** — Status and charging indicator
-- **HUD replacement** — Custom volume and brightness overlays
-- **File shelf** — Drag-and-drop file staging area
-- **Webcam preview** — Quick mirror from the notch
-- **Keyboard shortcuts** — Customizable hotkeys
+## Get started with Claude Code
 
-## Requirements
+The fastest way to get this running is with [Claude Code](https://docs.anthropic.com/en/docs/claude-code).
 
-- macOS 15.0+ (Sequoia)
-- MacBook with notch (or external display support)
-- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) installed
+Once you get Claude running, paste this:
 
-## Install
+```
+Hi Claude.
 
-### Homebrew
+Clone https://github.com/farzaa/clicky.git into my current directory.
+
+Then read the CLAUDE.md. I want to get Clicky running locally on my Mac.
+
+Help me set up everything — the Cloudflare Worker with my own API keys, the proxy URLs, and getting it building in Xcode. Walk me through it.
+```
+
+That's it. It'll clone the repo, read the docs, and walk you through the whole setup. Once you're running you can just keep talking to it — build features, fix bugs, whatever. Go crazy.
+
+## Manual setup
+
+If you want to do it yourself, here's the deal.
+
+### Prerequisites
+
+- macOS 14.2+ (for ScreenCaptureKit)
+- Xcode 15+
+- Node.js 18+ (for the Cloudflare Worker)
+- A [Cloudflare](https://cloudflare.com) account (free tier works)
+- API keys for: [Anthropic](https://console.anthropic.com), [AssemblyAI](https://www.assemblyai.com), [ElevenLabs](https://elevenlabs.io)
+
+### 1. Set up the Cloudflare Worker
+
+The Worker is a tiny proxy that holds your API keys. The app talks to the Worker, the Worker talks to the APIs. This way your keys never ship in the app binary.
 
 ```bash
-brew install --cask talkvalue/buddi/buddi
+cd worker
+npm install
 ```
 
-### Manual Download
+Now add your secrets. Wrangler will prompt you to paste each one:
 
-Download the latest `.dmg` from the [Releases page](https://github.com/talkvalue/Buddi/releases/latest).
-
-## How It Works
-
-```
-Claude Code → Hooks → Unix Socket → Buddi → Notch UI
+```bash
+npx wrangler secret put ANTHROPIC_API_KEY
+npx wrangler secret put ASSEMBLYAI_API_KEY
+npx wrangler secret put ELEVENLABS_API_KEY
 ```
 
-Buddi registers hooks with Claude Code on launch. When Claude Code emits events — tool use, thinking, session start/end, permission requests — the hooks forward them to Buddi over a Unix domain socket. The app maps events to buddy animations and UI state. When Claude needs permission, the notch expands with approve/deny buttons.
+For the ElevenLabs voice ID, open `wrangler.toml` and set it there (it's not sensitive):
 
-## Building from Source
+```toml
+[vars]
+ELEVENLABS_VOICE_ID = "your-voice-id-here"
+```
 
-1. Clone the repo
-2. Open `buddi.xcodeproj` in Xcode 16+
-3. Build and run — SPM dependencies resolve automatically
+Deploy it:
 
-## Acknowledgements
+```bash
+npx wrangler deploy
+```
 
-Buddi is built on top of open-source work by others:
+It'll give you a URL like `https://your-worker-name.your-subdomain.workers.dev`. Copy that.
 
-- **[boring.notch](https://github.com/TheBoredTeam/boring.notch)** by TheBoredTeam — The notch UI framework that Buddi is built upon. Music player, calendar, battery, HUD replacement, file shelf, and the core notch rendering system all come from boring.notch.
-- **[Claude Island](https://github.com/farouqaldori/claude-island)** by farouqaldori — The predecessor to Buddi. Claude Code session monitoring, hook system, buddy characters, and the chat interface originate from Claude Island.
+### 2. Run the Worker locally (for development)
 
-See [NOTICE](NOTICE) for full attribution and licensing details.
+If you want to test changes to the Worker without deploying:
 
-## License
+```bash
+cd worker
+npx wrangler dev
+```
 
-This project is licensed under the [GNU General Public License v3.0](LICENSE).
+This starts a local server (usually `http://localhost:8787`) that behaves exactly like the deployed Worker. You'll need to create a `.dev.vars` file in the `worker/` directory with your keys:
 
----
+```
+ANTHROPIC_API_KEY=sk-ant-...
+ASSEMBLYAI_API_KEY=...
+ELEVENLABS_API_KEY=...
+ELEVENLABS_VOICE_ID=...
+```
 
-<div align="center">
+Then update the proxy URLs in the Swift code to point to `http://localhost:8787` instead of the deployed Worker URL while developing. Grep for `clicky-proxy` to find them all.
 
-*Built by [TalkValue](https://trytalkvalue.com?utm_source=github&utm_medium=buddi_repo&utm_campaign=buddi) — we build tools for people who build with AI.*
+### 3. Update the proxy URLs in the app
 
-[Event Intelligence Playbook](https://www.linkedin.com/newsletters/event-intelligence-playbook-7432120487045926912/?utm_source=github&utm_medium=buddi_repo&utm_campaign=buddi) · our weekly newsletter on AI + events
+The app has the Worker URL hardcoded in a few places. Search for `your-worker-name.your-subdomain.workers.dev` and replace it with your Worker URL:
 
-© 2026 TalkValue
+```bash
+grep -r "clicky-proxy" leanring-buddy/
+```
 
-</div>
+You'll find it in:
+- `CompanionManager.swift` — Claude chat + ElevenLabs TTS
+- `AssemblyAIStreamingTranscriptionProvider.swift` — AssemblyAI token endpoint
+
+### 4. Open in Xcode and run
+
+```bash
+open leanring-buddy.xcodeproj
+```
+
+In Xcode:
+1. Select the `leanring-buddy` scheme (yes, the typo is intentional, long story)
+2. Set your signing team under Signing & Capabilities
+3. Hit **Cmd + R** to build and run
+
+The app will appear in your menu bar (not the dock). Click the icon to open the panel, grant the permissions it asks for, and you're good.
+
+### Permissions the app needs
+
+- **Microphone** — for push-to-talk voice capture
+- **Accessibility** — for the global keyboard shortcut (Control + Option)
+- **Screen Recording** — for taking screenshots when you use the hotkey
+- **Screen Content** — for ScreenCaptureKit access
+
+## Architecture
+
+If you want the full technical breakdown, read `CLAUDE.md`. But here's the short version:
+
+**Menu bar app** (no dock icon) with two `NSPanel` windows — one for the control panel dropdown, one for the full-screen transparent cursor overlay. Push-to-talk streams audio over a websocket to AssemblyAI, sends the transcript + screenshot to Claude via streaming SSE, and plays the response through ElevenLabs TTS. Claude can embed `[POINT:x,y:label:screenN]` tags in its responses to make the cursor fly to specific UI elements across multiple monitors. All three APIs are proxied through a Cloudflare Worker.
+
+## Project structure
+
+```
+leanring-buddy/          # Swift source (yes, the typo stays)
+  CompanionManager.swift    # Central state machine
+  CompanionPanelView.swift  # Menu bar panel UI
+  ClaudeAPI.swift           # Claude streaming client
+  ElevenLabsTTSClient.swift # Text-to-speech playback
+  OverlayWindow.swift       # Blue cursor overlay
+  AssemblyAI*.swift         # Real-time transcription
+  BuddyDictation*.swift     # Push-to-talk pipeline
+worker/                  # Cloudflare Worker proxy
+  src/index.ts              # Three routes: /chat, /tts, /transcribe-token
+CLAUDE.md                # Full architecture doc (agents read this)
+```
+
+## Contributing
+
+PRs welcome. If you're using Claude Code, it already knows the codebase — just tell it what you want to build and point it at `CLAUDE.md`.
+
+Got feedback? DM me on X [@farzatv](https://x.com/farzatv).
